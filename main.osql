@@ -1,0 +1,286 @@
+-- MODEL GRAF OrientDB — Sistem de Rezervari Zboruri
+
+
+
+
+
+-- 1. SCHEMA — CREARE CLASE VERTEX 
+
+-- Vertex: Aeroport
+CREATE CLASS Aeroport EXTENDS V;
+CREATE PROPERTY Aeroport.cod_iata STRING (MANDATORY TRUE, NOTNULL TRUE);
+CREATE PROPERTY Aeroport.nume STRING;
+CREATE PROPERTY Aeroport.oras STRING;
+CREATE INDEX Aeroport.cod_iata ON Aeroport (cod_iata) UNIQUE;
+
+-- Vertex: CompanieAeriana
+CREATE CLASS CompanieAeriana EXTENDS V;
+CREATE PROPERTY CompanieAeriana.cod_companie STRING (MANDATORY TRUE, NOTNULL TRUE);
+CREATE PROPERTY CompanieAeriana.nume STRING;
+CREATE INDEX CompanieAeriana.cod_companie ON CompanieAeriana (cod_companie) UNIQUE;
+
+-- Vertex: Zbor
+CREATE CLASS Zbor EXTENDS V;
+CREATE PROPERTY Zbor.nr_zbor STRING (MANDATORY TRUE, NOTNULL TRUE);
+CREATE PROPERTY Zbor.data_plecare DATETIME;
+CREATE PROPERTY Zbor.status STRING;
+CREATE INDEX Zbor.nr_zbor ON Zbor (nr_zbor) UNIQUE;
+
+-- Vertex: Pasager
+CREATE CLASS Pasager EXTENDS V;
+CREATE PROPERTY Pasager.id_pasager STRING (MANDATORY TRUE, NOTNULL TRUE);
+CREATE PROPERTY Pasager.nume STRING;
+CREATE PROPERTY Pasager.prenume STRING;
+CREATE PROPERTY Pasager.email STRING;
+CREATE INDEX Pasager.id_pasager ON Pasager (id_pasager) UNIQUE;
+
+-- Vertex: Rezervare
+CREATE CLASS Rezervare EXTENDS V;
+CREATE PROPERTY Rezervare.cod_rezervare STRING (MANDATORY TRUE, NOTNULL TRUE);
+CREATE PROPERTY Rezervare.data_rezervare DATETIME;
+CREATE PROPERTY Rezervare.status STRING; 
+CREATE PROPERTY Rezervare.pret_total DOUBLE;
+CREATE PROPERTY Rezervare.metoda_plata STRING;
+CREATE INDEX Rezervare.cod_rezervare ON Rezervare (cod_rezervare) UNIQUE;
+
+
+
+
+
+-- 2. SCHEMA — CREARE CLASE EDGE
+
+-- Edge-ul pentru aeroporturi
+CREATE CLASS ZboaraSpre EXTENDS E;
+CREATE PROPERTY ZboaraSpre.distanta_km INTEGER;
+CREATE PROPERTY ZboaraSpre.durata_minute INTEGER;
+
+-- Edge-ul pentru pasageri si zboruri
+CREATE CLASS AreBiletLa EXTENDS E;
+CREATE PROPERTY AreBiletLa.clasa STRING; 
+CREATE PROPERTY AreBiletLa.loc_scaun STRING;
+
+-- Edge-ul pentru companii aeriene si zboruri
+CREATE CLASS Opereaza EXTENDS E;
+
+-- Edge-uri pentru zboruri si aeroporturi
+CREATE CLASS PleacaDin EXTENDS E;
+
+CREATE CLASS AjungeLa EXTENDS E;
+
+-- Edge-ul pentru pasageri si rezervari 
+CREATE CLASS EfectueazaRezervare EXTENDS E;
+CREATE PROPERTY EfectueazaRezervare.canal STRING; 
+
+-- Edge-ul pentru rezervari si zboruri
+CREATE CLASS IncludeZbor EXTENDS E;
+CREATE PROPERTY IncludeZbor.tip_segment STRING; 
+
+
+
+
+
+-- 3. INSERARE DATE - VERTECSI 
+
+-- Populare aeroporturi 
+INSERT INTO Aeroport SET cod_iata = 'OTP', nume = 'Henri Coanda', oras = 'Bucuresti';
+INSERT INTO Aeroport SET cod_iata = 'CDG', nume = 'Charles de Gaulle', oras = 'Paris';
+INSERT INTO Aeroport SET cod_iata = 'JFK', nume = 'John F. Kennedy', oras = 'New York';
+INSERT INTO Aeroport SET cod_iata = 'LHR', nume = 'Heathrow', oras = 'Londra';
+INSERT INTO Aeroport SET cod_iata = 'FRA', nume = 'Frankfurt Airport', oras = 'Frankfurt';
+INSERT INTO Aeroport SET cod_iata = 'TSR', nume = 'Traian Vuia', oras = 'Timisoara'; 
+
+-- Populare companii aeriene
+INSERT INTO CompanieAeriana SET cod_companie = 'RO', nume = 'TAROM';
+INSERT INTO CompanieAeriana SET cod_companie = 'AF', nume = 'Air France';
+INSERT INTO CompanieAeriana SET cod_companie = 'LH', nume = 'Lufthansa';
+INSERT INTO CompanieAeriana SET cod_companie = 'BA', nume = 'British Airways';
+INSERT INTO CompanieAeriana SET cod_companie = 'DL', nume = 'Delta Airlines';
+
+-- Populare zboruri
+INSERT INTO Zbor SET nr_zbor = 'RO381', data_plecare = '2026-06-15 08:30:00', status = 'Programat';
+INSERT INTO Zbor SET nr_zbor = 'AF100', data_plecare = '2026-06-15 12:00:00', status = 'Programat';
+INSERT INTO Zbor SET nr_zbor = 'LH200', data_plecare = '2026-06-16 09:15:00', status = 'Programat';
+INSERT INTO Zbor SET nr_zbor = 'BA300', data_plecare = '2026-06-16 14:00:00', status = 'Intarziat';
+INSERT INTO Zbor SET nr_zbor = 'DL400', data_plecare = '2026-06-17 18:45:00', status = 'Programat';
+INSERT INTO Zbor SET nr_zbor = 'RO999', data_plecare = '2026-06-18 10:00:00', status = 'Anulat'; 
+
+-- Populare pasageri
+INSERT INTO Pasager SET id_pasager = 'P001', nume = 'Popescu', prenume = 'Ion', email = 'ion@mail.com';
+INSERT INTO Pasager SET id_pasager = 'P002', nume = 'Ionescu', prenume = 'Maria', email = 'maria@mail.com';
+INSERT INTO Pasager SET id_pasager = 'P003', nume = 'Vasile', prenume = 'Andrei', email = 'andrei@mail.com';
+INSERT INTO Pasager SET id_pasager = 'P004', nume = 'Stan', prenume = 'Elena', email = 'elena@mail.com';
+INSERT INTO Pasager SET id_pasager = 'P005', nume = 'Marin', prenume = 'Mihai', email = 'mihai@mail.com';
+INSERT INTO Pasager SET id_pasager = 'P006', nume = 'Dobre', prenume = 'Ana', email = 'ana@mail.com';
+
+-- Populare rezervari
+INSERT INTO Rezervare SET cod_rezervare = 'BK001', data_rezervare = '2026-05-20 10:15:00', status = 'Confirmata', pret_total = 220.50, metoda_plata = 'Card';
+INSERT INTO Rezervare SET cod_rezervare = 'BK002', data_rezervare = '2026-05-21 11:30:00', status = 'Confirmata', pret_total = 850.00, metoda_plata = 'Card';
+INSERT INTO Rezervare SET cod_rezervare = 'BK003', data_rezervare = '2026-05-22 09:00:00', status = 'Confirmata', pret_total = 310.75, metoda_plata = 'Transfer bancar';
+INSERT INTO Rezervare SET cod_rezervare = 'BK004', data_rezervare = '2026-05-23 13:45:00', status = 'In asteptare', pret_total = 305.00, metoda_plata = 'Card';
+INSERT INTO Rezervare SET cod_rezervare = 'BK005', data_rezervare = '2026-05-24 16:20:00', status = 'Confirmata', pret_total = 400.00, metoda_plata = 'Card';
+INSERT INTO Rezervare SET cod_rezervare = 'BK006', data_rezervare = '2026-05-25 18:00:00', status = 'Anulata', pret_total = 150.00, metoda_plata = 'Cash'; -- Creat pt stergere
+
+
+
+
+
+-- 4. INSERARE DATE - MUCHII (EDGES)
+
+-- Rute (ZboaraSpre: aeroport - aeroport)
+CREATE EDGE ZboaraSpre FROM (SELECT FROM Aeroport WHERE cod_iata = 'OTP') TO (SELECT FROM Aeroport WHERE cod_iata = 'CDG') SET distanta_km = 1870, durata_minute = 190;
+CREATE EDGE ZboaraSpre FROM (SELECT FROM Aeroport WHERE cod_iata = 'CDG') TO (SELECT FROM Aeroport WHERE cod_iata = 'JFK') SET distanta_km = 5830, durata_minute = 510;
+CREATE EDGE ZboaraSpre FROM (SELECT FROM Aeroport WHERE cod_iata = 'OTP') TO (SELECT FROM Aeroport WHERE cod_iata = 'FRA') SET distanta_km = 1450, durata_minute = 150;
+CREATE EDGE ZboaraSpre FROM (SELECT FROM Aeroport WHERE cod_iata = 'FRA') TO (SELECT FROM Aeroport WHERE cod_iata = 'JFK') SET distanta_km = 6200, durata_minute = 530;
+CREATE EDGE ZboaraSpre FROM (SELECT FROM Aeroport WHERE cod_iata = 'LHR') TO (SELECT FROM Aeroport WHERE cod_iata = 'JFK') SET distanta_km = 5540, durata_minute = 480;
+
+-- Companii care opereaza zboruri
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'RO') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO381');
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'AF') TO (SELECT FROM Zbor WHERE nr_zbor = 'AF100');
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'LH') TO (SELECT FROM Zbor WHERE nr_zbor = 'LH200');
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'BA') TO (SELECT FROM Zbor WHERE nr_zbor = 'BA300');
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'DL') TO (SELECT FROM Zbor WHERE nr_zbor = 'DL400');
+CREATE EDGE Opereaza FROM (SELECT FROM CompanieAeriana WHERE cod_companie = 'RO') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO999');
+
+-- Zboruri plecari/sosiri
+CREATE EDGE PleacaDin FROM (SELECT FROM Zbor WHERE nr_zbor = 'RO381') TO (SELECT FROM Aeroport WHERE cod_iata = 'OTP');
+CREATE EDGE AjungeLa FROM (SELECT FROM Zbor WHERE nr_zbor = 'RO381') TO (SELECT FROM Aeroport WHERE cod_iata = 'CDG');
+
+CREATE EDGE PleacaDin FROM (SELECT FROM Zbor WHERE nr_zbor = 'AF100') TO (SELECT FROM Aeroport WHERE cod_iata = 'CDG');
+CREATE EDGE AjungeLa FROM (SELECT FROM Zbor WHERE nr_zbor = 'AF100') TO (SELECT FROM Aeroport WHERE cod_iata = 'JFK');
+
+CREATE EDGE PleacaDin FROM (SELECT FROM Zbor WHERE nr_zbor = 'LH200') TO (SELECT FROM Aeroport WHERE cod_iata = 'OTP');
+CREATE EDGE AjungeLa FROM (SELECT FROM Zbor WHERE nr_zbor = 'LH200') TO (SELECT FROM Aeroport WHERE cod_iata = 'FRA');
+
+CREATE EDGE PleacaDin FROM (SELECT FROM Zbor WHERE nr_zbor = 'RO999') TO (SELECT FROM Aeroport WHERE cod_iata = 'OTP');
+
+-- Bilete pasageri
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P001') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO381') SET clasa = 'Economy', loc_scaun = '12A';
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P002') TO (SELECT FROM Zbor WHERE nr_zbor = 'AF100') SET clasa = 'Business', loc_scaun = '2B';
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P003') TO (SELECT FROM Zbor WHERE nr_zbor = 'LH200') SET clasa = 'Economy', loc_scaun = '15C';
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P004') TO (SELECT FROM Zbor WHERE nr_zbor = 'LH200') SET clasa = 'Economy', loc_scaun = '15D';
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P005') TO (SELECT FROM Zbor WHERE nr_zbor = 'BA300') SET clasa = 'Economy', loc_scaun = '20A';
+CREATE EDGE AreBiletLa FROM (SELECT FROM Pasager WHERE id_pasager = 'P006') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO999') SET clasa = 'Economy', loc_scaun = '10B';
+
+-- Legatura pasager - rezervare
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P001') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK001') SET canal = 'Online';
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P002') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK002') SET canal = 'Online';
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P003') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK003') SET canal = 'Agentie';
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P004') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK004') SET canal = 'Telefon';
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P005') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK005') SET canal = 'Online';
+CREATE EDGE EfectueazaRezervare FROM (SELECT FROM Pasager WHERE id_pasager = 'P006') TO (SELECT FROM Rezervare WHERE cod_rezervare = 'BK006') SET canal = 'Agentie';
+
+-- Legatura rezervare - zbor
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK001') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO381') SET tip_segment = 'dus';
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK002') TO (SELECT FROM Zbor WHERE nr_zbor = 'AF100') SET tip_segment = 'dus';
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK003') TO (SELECT FROM Zbor WHERE nr_zbor = 'LH200') SET tip_segment = 'dus';
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK004') TO (SELECT FROM Zbor WHERE nr_zbor = 'LH200') SET tip_segment = 'dus';
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK005') TO (SELECT FROM Zbor WHERE nr_zbor = 'BA300') SET tip_segment = 'dus';
+CREATE EDGE IncludeZbor FROM (SELECT FROM Rezervare WHERE cod_rezervare = 'BK006') TO (SELECT FROM Zbor WHERE nr_zbor = 'RO999') SET tip_segment = 'dus';
+
+
+
+
+
+-- 5. READ — AFISARE DATE 
+
+-- 5.1 Toate aeroporturile ordonate dupa oras
+SELECT cod_iata, nume, oras FROM Aeroport ORDER BY oras ASC;
+
+-- 5.2 Toti pasagerii inregistrati in platforma
+SELECT id_pasager, nume, prenume, email FROM Pasager;
+
+-- 5.3 Toate zborurile si statusul lor ordonate dupa data plecarii
+SELECT nr_zbor, data_plecare, status FROM Zbor ORDER BY data_plecare;
+
+-- 5.4 Afisare companii aeriene
+SELECT cod_companie, nume FROM CompanieAeriana;
+
+-- 5.5 Zborurile operate de TAROM folosind MATCH
+MATCH {class: CompanieAeriana, as: c, where: (cod_companie = 'RO')}-Opereaza->{class: Zbor, as: z}  RETURN c.nume AS Companie, z.nr_zbor AS Zbor, z.status AS Status;
+
+-- 5.6 Biletele emise la clasa Business
+MATCH {class: Pasager, as: p}-AreBiletLa{where: (clasa = 'Business'), as: b}->{class: Zbor, as: z} RETURN z.nr_zbor AS Zbor, p.nume AS NumePasager, b.clasa AS Clasa, b.loc_scaun AS LocScaun;
+
+-- 5.7 Zborurile care pleaca din Bucuresti (OTP)
+MATCH {class: Zbor, as: z}-PleacaDin->{class: Aeroport, as: a, where: (cod_iata = 'OTP')} RETURN z.nr_zbor AS Zbor, z.data_plecare AS Data_Plecare, a.oras AS Plecare_Din;
+
+-- 5.8 Toate rezervarile existente
+SELECT cod_rezervare, data_rezervare, status, pret_total, metoda_plata  FROM Rezervare ORDER BY data_rezervare;
+
+-- 5.9 Afisare Pasager - Rezervare - Zbor
+MATCH  {class: Pasager, as: p}-EfectueazaRezervare->{class: Rezervare, as: r}-IncludeZbor->{class: Zbor, as: z} RETURN p.id_pasager AS ID_Pasager, p.nume AS Nume, p.prenume AS Prenume, r.cod_rezervare AS Cod_Rezervare, r.status AS Status_Rezervare, z.nr_zbor AS Zbor;
+
+
+
+
+
+-- 6. UPDATE — ACTUALIZARE DATE 
+
+-- 6.1 Actualizeaza email-ul unui pasager
+UPDATE Pasager SET email = 'ion.popescu.new@mail.com' WHERE id_pasager = 'P001';
+
+-- 6.2 Intarzierea unui zbor (Update ora si status)
+UPDATE Zbor SET status = 'Intarziat', data_plecare = '2026-06-15 09:30:00' WHERE nr_zbor = 'RO381';
+
+-- 6.3 Actualizarea numelui unui aeroport
+UPDATE Aeroport SET nume = 'Heathrow International' WHERE cod_iata = 'LHR';
+
+-- 6.4 Actualizarea duratei pe o muchie 
+UPDATE ZboaraSpre SET durata_minute = 180 WHERE out.cod_iata = 'OTP' AND in.cod_iata = 'CDG';
+
+-- 6.5 Actualizarea statusului unei rezervari
+UPDATE Rezervare SET status = 'Confirmata' WHERE cod_rezervare = 'BK004';
+
+-- 6.6 Actualizarea pretului unei rezervari
+UPDATE Rezervare SET pret_total = 335.00 WHERE cod_rezervare = 'BK004';
+
+
+
+
+
+-- 7. DELETE — STERGERE DATE 
+
+-- 7.1 Anularea biletului unui pasager (Stergere muchie)
+DELETE EDGE AreBiletLa WHERE out.id_pasager = 'P005' AND in.nr_zbor = 'BA300';
+
+-- 7.2 Stergerea unui zbor anulat 
+DELETE VERTEX Zbor WHERE nr_zbor = 'RO999';
+
+-- 7.3 Stergerea aeroportului din Timisoara 
+DELETE VERTEX Aeroport WHERE cod_iata = 'TSR';
+
+-- 7.4 Stergerea unei rezervari anulate
+DELETE VERTEX Rezervare WHERE cod_rezervare = 'BK006';
+
+
+
+
+
+-- 8. INTEROGARI GRAF 
+
+-- 8.1 shortestPath: Cel mai scurt drum de la Bucuresti (OTP) la New York (JFK)
+SELECT expand(path) FROM (SELECT shortestPath((SELECT FROM Aeroport WHERE cod_iata = 'OTP'), (SELECT FROM Aeroport WHERE cod_iata = 'JFK'),'BOTH','ZboaraSpre') AS path);
+
+-- 8.2 TRAVERSE: Descopera toate aeroporturile accesibile din Bucuresti (OTP) in maxim 2 zboruri
+TRAVERSE out('ZboaraSpre') FROM (SELECT FROM Aeroport WHERE cod_iata = 'OTP') MAXDEPTH 2;
+
+-- 8.3 Numarul de pasageri per zbor 
+SELECT in('AreBiletLa').size() AS NumarPasageri, nr_zbor AS Zbor FROM Zbor;
+
+-- 8.4 Calea completa pasager - zbor - aeroport destinatie
+MATCH  {class: Pasager, as: p}-AreBiletLa->{class: Zbor, as: z}-AjungeLa->{class: Aeroport, as: a} RETURN  p.nume AS Nume_Pasager, z.nr_zbor AS Zbor,  a.oras AS Destinatie ORDER BY a.oras;
+
+-- 8.5 MATCH: pasager - rezervare - zbor - aeroport destinatie
+MATCH  {class: Pasager, as: p}-EfectueazaRezervare->{class: Rezervare, as: r}-IncludeZbor->{class: Zbor, as: z}-AjungeLa->{class: Aeroport, as: a} RETURN  p.nume AS Nume_Pasager, p.prenume AS Prenume_Pasager, r.cod_rezervare AS Rezervare, r.status AS Status_Rezervare, z.nr_zbor AS Zbor, a.oras AS Destinatie ORDER BY a.oras;
+
+-- 8.6 TRAVERSE: Toate nodurile accesibile pornind de la pasagerul P001 in maxim 3 pasi pasager - rezervare - zbor - aeroport
+TRAVERSE out() FROM (SELECT FROM Pasager WHERE id_pasager = 'P001') MAXDEPTH 3;
+
+-- 8.7 SHORTEST PATH: Cel mai scurt drum in graf intre pasagerul P001 si aeroportul CDG
+SELECT expand(path) FROM ( SELECT shortestPath((SELECT FROM Pasager WHERE id_pasager = 'P001'), (SELECT FROM Aeroport WHERE cod_iata = 'CDG'), 'BOTH') AS path);
+
+-- 8.8 MATCH: Rezervarile care includ zboruri intarziate
+MATCH {class: Pasager, as: p}-EfectueazaRezervare->{class: Rezervare, as: r}-IncludeZbor->{class: Zbor, as: z, where: (status = 'Intarziat')} RETURN p.nume AS Nume, p.prenume AS Prenume, r.cod_rezervare AS Rezervare, z.nr_zbor AS Zbor, z.status AS Status_Zbor;
+
+-- 8.9 MATCH: companie - zbor - rezervare - pasager
+MATCH  {class: CompanieAeriana, as: c}-Opereaza->{class: Zbor, as: z}<-IncludeZbor-{class: Rezervare, as: r}<-EfectueazaRezervare-{class: Pasager, as: p} RETURN  c.nume AS Companie, z.nr_zbor AS Zbor, r.cod_rezervare AS Rezervare, p.nume AS Nume_Pasager, p.prenume AS Prenume_Pasager ORDER BY c.nume;
